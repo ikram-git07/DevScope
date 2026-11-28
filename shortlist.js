@@ -2,7 +2,7 @@
 
 const API_URL = "https://mockapi.io/projects/6af9bb956d8b86fb22d731a1#";
 import { afichCandidat, ajoutCandidat } from "./config.js";
-
+import { isValidUsername } from "./js/utils1.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 const recherchAnalyse = document.querySelector("#recherch-analyse");
@@ -11,6 +11,8 @@ const prevInput = urlParams.get("query");
 const affUser = document.querySelector("#aff-user");
 const ajShort = document.querySelector("#ajShort");
 const messageBtn = document.querySelector("#message-shortlist");
+const status = document.querySelector("#status");
+const contenu = document.querySelector("#contenu");
 
 
 recherchAnalyse.value = prevInput;
@@ -23,26 +25,36 @@ const repoTemplate = document.querySelector("#repo-template");
 let allRepo = [];
 
 async function fetchData(inputName) {
+    if (!isValidUsername(inputName || "")) {
+        status.textContent = "Nom d'utilisateur invalide.";
+        return;
+    }
     try {
         const response = await fetch(
             `https://api.github.com/users/${inputName}`,
-
-          
         );
 
         const fetchRepo = await fetch(
             `https://api.github.com/users/${inputName}/repos`, {
-           
+
         }
         )
-        if (!response.ok) {
-            throw new Error(
-                `GitHub API error: ${response.status} ${response.statusText}`
-            );
+
+        if (response.status === 404) {
+            status.textContent = "Développeur introuvable.";
+            return;
         }
-        if (!fetchRepo.ok) {
-            throw new Error(`Erreur repos: ${fetchRepo.status}`);
+        if (response.status === 403 || response.status === 429) {
+            status.textContent = "Limite de requêtes atteinte.";
+            return;
+
         }
+        if (!response.ok || !fetchRepo.ok) {
+            status.textContent = "Une erreur est survenue.";
+            return;
+        }
+        status.textContent = "";
+        contenu.classList.remove("hidden");
 
         const data = await response.json();
         const repos = await fetchRepo.json();
@@ -96,12 +108,11 @@ async function fetchData(inputName) {
 
     } catch (e) {
         console.error("Failed to fetch profile:", e);
-        return null;
+        // return null;
+        status.textContent = "Erreur réseau. Vérifiez votre connexion.";
     }
 }
 fetchData(prevInput);
-
-
 
 function afficherRepos(repos) {
     reposList.innerHTML = "";
@@ -122,10 +133,10 @@ function afficherRepos(repos) {
 
 
 
-const recherche =document.querySelector("#recherche-repo");
-function Recherch (){
-    const texte =recherche.value.trim().toLowerCase();
-    const filterrepo =allRepo.filter( repo =>
+const recherche = document.querySelector("#recherche-repo");
+function Recherch() {
+    const texte = recherche.value.trim().toLowerCase();
+    const filterrepo = allRepo.filter(repo =>
         repo.name.toLowerCase().includes(texte)
     );
     afficherRepos(filterrepo);
@@ -136,7 +147,7 @@ recherche.addEventListener("input", Recherch);
 
 
 
-const filtrage =document.querySelectorAll(".filter");
+const filtrage = document.querySelectorAll(".filter");
 console.log(filtrage)
 let valueFilter = "Tous";
 
@@ -150,7 +161,7 @@ filtrage.forEach(filtr => {
     })
 })
 
-function filtrages(){
+function filtrages() {
     const filterlang = allRepo.filter(u => valueFilter === "Tous" || u.language === valueFilter)
     console.log(filterlang)
     afficherRepos(filterlang)

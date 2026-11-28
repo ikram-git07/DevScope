@@ -34,7 +34,7 @@ function shortlist(users) {
                 <button  class="status text-rose-500 border border-rose-500 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">● REFUSÉ</button>
                 <button class="edit text-cyan-700 border border-cyan-700 rounded-lg px-4 py-2 font-bold hover:bg-cyan-500/10">✎ Modifier</button>
                 <button  class="supp text-rose-500 border border-rose-800 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">✕ Supprimer</button>
-            </div>z
+            </div>
         </div>`;
     });
 }

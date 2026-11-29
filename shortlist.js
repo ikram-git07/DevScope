@@ -8,7 +8,7 @@ const urlParams = new URLSearchParams(window.location.search);
 const recherchAnalyse = document.querySelector("#recherch-analyse");
 console.log(urlParams);
 const prevInput = urlParams.get("query");
-const affUser = document.querySelector("#aff-user");
+
 const ajShort = document.querySelector("#ajShort");
 const messageBtn = document.querySelector("#message-shortlist");
 const status = document.querySelector("#status");
@@ -29,6 +29,7 @@ async function fetchData(inputName) {
         status.textContent = "Nom d'utilisateur invalide.";
         return;
     }
+
     try {
         const response = await fetch(
             `https://api.github.com/users/${inputName}`,

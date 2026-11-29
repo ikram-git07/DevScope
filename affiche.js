@@ -2,10 +2,10 @@ import { deletcandidat, afichCandidat, editCandidat } from "./config.js";
 
 const container = document.querySelector("#shortlist-container");
 const compteur = document.querySelector("#nombre-candidats");
-const modal =document.querySelector("#modal");
-const from =document.querySelector("#modal-from");
+const modal = document.querySelector("#modal");
 let candidats = [];
 let idModif = null;
+const filtre = document.querySelector("#filtre-statut");
 
 
 
@@ -35,8 +35,9 @@ function shortlist(users) {
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
                 <div class="text-lime-500 text-2xl tracking-wider">${"★".repeat(user.rating || 0)}</div>
-<button class="status text-rose-500 border border-rose-500 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">● ${user.statuts || "A contacter"}</button>                <button class="edit text-cyan-700 border border-cyan-700 rounded-lg px-4 py-2 font-bold hover:bg-cyan-500/10">✎ Modifier</button>
-                <button  class="supp text-rose-500 border border-rose-800 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">✕ Supprimer</button>
+                 <button class="status text-rose-500 border border-rose-500 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">● ${user.statuts || "A contacter"}</button>             
+                 <button class="edit text-cyan-700 border border-cyan-700 rounded-lg px-4 py-2 font-bold hover:bg-cyan-500/10">✎ Modifier</button>
+                 <button  class="supp text-rose-500 border border-rose-800 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">✕ Supprimer</button>
             </div>
         </div>`;
     });
@@ -49,7 +50,8 @@ container.addEventListener("click", async (e) => {
     e.target.closest(".card")
     console.log(e.target.closest(".card"))
     const button = e.target.closest(".supp");
-    if (!button) return;
+    if (!button)
+         return;
 
     const card = button.closest(".card");
     const id = card.dataset.id;
@@ -57,12 +59,16 @@ container.addEventListener("click", async (e) => {
     await supprimer(id, card);
 
 });
+// lmodal et modif 
+
 container.addEventListener("click", (e) => {
-    const btn =e.target.closest(".edit");
-    if (!btn) return;
+    const btn = e.target.closest(".edit");
+    if (!btn) 
+        return;
 
     idModif = btn.closest(".card").dataset.id;
-    const c =candidats.find(u => u.id === idModif);
+    const c = candidats.find(u => 
+        u.id === idModif);
 
 
     document.querySelector("#rating").value = c.rating || 0;
@@ -75,12 +81,13 @@ document.querySelector("#annuler").addEventListener("click", () => {
     modal.classList.add("hidden");
 });
 
+
 document.querySelector("#modal-form").addEventListener("submit", async (e) => {
     e.preventDefault();
 
 
     const maj = {
-           ...candidats.find(u => u.id === idModif),
+        ...candidats.find(u => u.id === idModif),
         rating: Number(document.querySelector("#rating").value),
         statuts: document.querySelector("#statut").value,
         note: document.querySelector("#note").value.trim()
@@ -88,8 +95,8 @@ document.querySelector("#modal-form").addEventListener("submit", async (e) => {
 
     try {
         await editCandidat(idModif, maj);
-        candidats= candidats.map(u => u.id === idModif ? maj : u);
-        shortlist(candidats);
+        candidats = candidats.map(u => u.id === idModif ? maj : u);
+        afficher();
         modal.classList.add("hidden");
 
     } catch (err) {
@@ -97,12 +104,13 @@ document.querySelector("#modal-form").addEventListener("submit", async (e) => {
         alert("Erreur pendant la modification.");
     }
 
-    });
+});
 
 async function init() {
     try {
-       candidats = await afichCandidat();
-        shortlist(candidats);
+        candidats = await afichCandidat();
+        afficher();
+
     } catch (e) {
         console.error(e);
         container.innerHTML = `<p class="text-rose-600">Impossible de charger la shortlist.</p>`;
@@ -117,8 +125,8 @@ async function supprimer(id, card) {
 
     try {
         await deletcandidat(id);
-        card.remove();
-        compteur.textContent = container.children.length;
+        candidats = candidats.filter(u => u.id !== id);
+        afficher();
     } catch (e) {
         console.error(e);
         alert("Erreur pendant la suppression.");
@@ -126,4 +134,10 @@ async function supprimer(id, card) {
 }
 
 
+function afficher() {
+    const valeur = filtre.value;
+    const liste = candidats.filter(u => valeur === "Tous" || (u.statuts || "A contacter") === valeur);
+    shortlist(liste);
 
+}
+filtre.addEventListener("change", afficher);

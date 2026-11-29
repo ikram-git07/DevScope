@@ -28,7 +28,6 @@ export async function deletcandidat(id) {
 }
 
 
-js
 export async function editCandidat(id, candidat) {
     const response = await fetch(`https://6af9bb956d8b86fb22d731a0.mockapi.io/api/v1/candidats/${id}`, {
         method: "PUT",

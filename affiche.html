@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -30,8 +29,51 @@
             <span id="nombre-candidats" class="font-bold text-emerald-600">0</span>
             candidat(s) dans votre shortlist
         </p>
+        <select id="filtre-statut" class="mt-4 border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="Tous">Tous les statuts</option>
+            <option value="A contacter">A contacter</option>
+            <option value="Entretien">Entretien</option>
+            <option value="Accepté">Accepté</option>
+            <option value="Refusé">Refusé</option>
+        </select>
+
         <section id="shortlist-container" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8 "></section>
     </main>
+
+    <div id="modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+        <form id="modal-form" class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4">
+            <h2 class="text-xl font-bold">Modifier le candidat</h2>
+
+            <label class="block">Étoiles
+                <select id="rating" class="w-full border rounded-lg px-3 py-2">
+                    <option value="0">0</option>
+                    <option value="1">1 ★</option>
+                    <option value="2">2 ★★</option>
+                    <option value="3">3 ★★★</option>
+                    <option value="4">4 ★★★★</option>
+                    <option value="5">5 ★★★★★</option>
+                </select>
+            </label>
+
+            <label class="block">Statut
+                <select id="statut" class="w-full border rounded-lg px-3 py-2">
+                    <option>A contacter</option>
+                    <option>Entretien</option>
+                    <option>Accepté</option>
+                    <option>Refusé</option>
+                </select>
+            </label>
+
+            <label class="block">Note
+                <textarea id="note" rows="3" class="w-full border rounded-lg px-3 py-2"></textarea>
+            </label>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" id="annuler" class="px-4 py-2 border rounded-lg">Annuler</button>
+                <button type="submit" class="px-4 py-2 bg-indigo-700 text-white rounded-lg">Enregistrer</button>
+            </div>
+        </form>
+    </div>
 
 </body>
 

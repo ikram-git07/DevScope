@@ -1,7 +1,11 @@
-import { deletcandidat, afichCandidat } from "./config.js";
+import { deletcandidat, afichCandidat, editCandidat } from "./config.js";
 
 const container = document.querySelector("#shortlist-container");
 const compteur = document.querySelector("#nombre-candidats");
+const modal =document.querySelector("#modal");
+const from =document.querySelector("#modal-from");
+let candidats = [];
+let idModif = null;
 
 
 
@@ -31,8 +35,7 @@ function shortlist(users) {
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
                 <div class="text-lime-500 text-2xl tracking-wider">${"★".repeat(user.rating || 0)}</div>
-                <button  class="status text-rose-500 border border-rose-500 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">● REFUSÉ</button>
-                <button class="edit text-cyan-700 border border-cyan-700 rounded-lg px-4 py-2 font-bold hover:bg-cyan-500/10">✎ Modifier</button>
+<button class="status text-rose-500 border border-rose-500 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">● ${user.statuts || "A contacter"}</button>                <button class="edit text-cyan-700 border border-cyan-700 rounded-lg px-4 py-2 font-bold hover:bg-cyan-500/10">✎ Modifier</button>
                 <button  class="supp text-rose-500 border border-rose-800 rounded-lg px-4 py-2 font-bold hover:bg-rose-500/10">✕ Supprimer</button>
             </div>
         </div>`;
@@ -45,19 +48,60 @@ container.addEventListener("click", async (e) => {
     console.log(e.target)
     e.target.closest(".card")
     console.log(e.target.closest(".card"))
-    const button =e.target.closest(".supp");
+    const button = e.target.closest(".supp");
     if (!button) return;
 
-    const card =button.closest(".card");
-    const id =card.dataset.id;
-    
+    const card = button.closest(".card");
+    const id = card.dataset.id;
+
     await supprimer(id, card);
 
 });
+container.addEventListener("click", (e) => {
+    const btn =e.target.closest(".edit");
+    if (!btn) return;
+
+    idModif = btn.closest(".card").dataset.id;
+    const c =candidats.find(u => u.id === idModif);
+
+
+    document.querySelector("#rating").value = c.rating || 0;
+    document.querySelector("#statut").value = c.statuts || "A contacter";
+    document.querySelector("#note").value = c.note || "";
+    modal.classList.remove("hidden");
+});
+
+document.querySelector("#annuler").addEventListener("click", () => {
+    modal.classList.add("hidden");
+});
+
+document.querySelector("#modal-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+
+    const maj = {
+           ...candidats.find(u => u.id === idModif),
+        rating: Number(document.querySelector("#rating").value),
+        statuts: document.querySelector("#statut").value,
+        note: document.querySelector("#note").value.trim()
+    };
+
+    try {
+        await editCandidat(idModif, maj);
+        candidats= candidats.map(u => u.id === idModif ? maj : u);
+        shortlist(candidats);
+        modal.classList.add("hidden");
+
+    } catch (err) {
+        console.log(err);
+        alert("Erreur pendant la modification.");
+    }
+
+    });
 
 async function init() {
     try {
-        const candidats = await afichCandidat();
+       candidats = await afichCandidat();
         shortlist(candidats);
     } catch (e) {
         console.error(e);
@@ -69,7 +113,7 @@ init();
 
 async function supprimer(id, card) {
     if (!confirm("Supprimer ce candidat ?"))
-         return;
+        return;
 
     try {
         await deletcandidat(id);
